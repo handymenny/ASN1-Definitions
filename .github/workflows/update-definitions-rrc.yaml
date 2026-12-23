@@ -4,11 +4,23 @@ on:
     - cron:  '0 10 1 * *'
   workflow_dispatch:
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   updateDefinitions:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Get Rrc Definitions
         id: get-rrc-definitions
         run: |
@@ -16,8 +28,9 @@ jobs:
           last_version=$(ls definitions/rrc/ | tail -1)
           echo "last_version=$last_version" >> $GITHUB_OUTPUT
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
+          add-paths: definitions
           commit-message: Update RRC definitions to v${{ steps.get-rrc-definitions.outputs.last_version }}
           title: Update RRC definitions to v${{ steps.get-rrc-definitions.outputs.last_version }}
           body: |
